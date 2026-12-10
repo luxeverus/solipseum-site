@@ -4,7 +4,7 @@ export function buildInterior(T,model,p,materials){
  const a=p.galleryWidth/2,H=p.floorHeight,L=p.bayLength;
  const mat=(color)=>{const m=new T.MeshStandardMaterial({color,roughness:.75,metalness:.12});materials.push(m);return m};
  const red=mat(0x9d3434),white=mat(0xc8c4b9);const wood=mat(0x392b25),metal=mat(0x77776d),black=mat(0x17191e),ivory=mat(0xb8b3a0),leaf=mat(0x314936),pot=mat(0x59483c);
- function room(s,j,i){const g=new T.Group();g.position.set(s*(a+p.roomDepth*.55),j*H,-(i+.5)*L);g.rotation.y=s*Math.PI/2;g.scale.setScalar(Math.min(p.interiorScale,L/4,p.roomDepth/6,H/5));model.add(g);return g}
+ function room(s,j,i){const g=new T.Group();g.position.set(s*(a+p.roomDepth*.55),j*H,-(i+.5)*L);g.rotation.y=-s*Math.PI/2;g.scale.setScalar(Math.min(p.interiorScale,L/4,p.roomDepth/6,H/5));model.add(g);return g}
  function box(g,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
  function cyl(g,r1,r2,h,m,x,y,z){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y,z);g.add(o);return o}
  function organ(g){box(g,2.8,.9,.75,wood,0,.45,-.45);box(g,2.8,2.7,.18,wood,0,2.1,-.8);for(let i=0;i<13;i++){const h=1.3+1.6*(1-Math.abs(i-6)/6);cyl(g,.075,.075,h,metal,(i-6)*.19,1+h/2,-.62)}box(g,1.5,.12,.48,ivory,0,.95,.05);for(let i=0;i<20;i++)box(g,.025,.035,.23,black,(i-9.5)*.07,1.03,-.04);box(g,1,.12,.38,wood,0,.52,.85);for(const x of [-.4,.4])box(g,.08,.5,.3,wood,x,.25,.85)}
