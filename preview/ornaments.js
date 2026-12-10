@@ -9,6 +9,14 @@ export function buildOrnaments(T,model,p,materials){
  const o=new T.InstancedMesh(g,m,positions.length),matrix=new T.Matrix4();positions.forEach((v,i)=>{matrix.makeTranslation(...v);o.setMatrixAt(i,matrix)});o.instanceMatrix.needsUpdate=true;model.add(o);
  const depth=(p.sections+p.decorStart+p.decorEnd)*L,mid=(p.decorStart-p.sections-p.decorEnd)*L/2;
  for(const s of [-1,1])for(let j=1;j<=2;j++)for(const dy of [-.35,.35]){const beam=new T.Mesh(new T.BoxGeometry(r*1.45,r*.16,depth),m);beam.position.set(s*a,j*H+dy*p.slabThickness,mid);model.add(beam);}
+ if(p.showRelief){
+ const rm=new T.MeshBasicMaterial({color:0xc0d4e4,transparent:true,opacity:p.reliefOpacity,depthWrite:false});materials.push(rm);
+ const radius=Math.min(L*.13,H*.08)*p.reliefScale;
+ const offsets=[];for(let i=-p.decorStart;i<p.sections+p.decorEnd;i++)for(const s of [-1,1])for(let j=0;j<2;j++)offsets.push([s*a,j*H+H*.96,-(i+.5)*L]);
+ const pts=[];for(let k=0;k<=96;k++){const t=k*Math.PI*2/96,rr=radius*(.78+.22*Math.cos(8*t));pts.push(new T.Vector3(0,rr*Math.sin(t),rr*Math.cos(t)))}
+ const geo=new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,Math.max(.012,radius*.045),5,true);
+ const inst=new T.InstancedMesh(geo,rm,offsets.length);offsets.forEach((v,i)=>{matrix.makeTranslation(...v);inst.setMatrixAt(i,matrix)});inst.instanceMatrix.needsUpdate=true;model.add(inst);
+ }
  if(!p.showArchTrim)return;
  // Two concentric mouldings, shared across the entire gallery.
  function repeatArc(points,offsets,radius){
