@@ -9,4 +9,22 @@ export function buildOrnaments(T,model,p,materials){
  const o=new T.InstancedMesh(g,m,positions.length),matrix=new T.Matrix4();positions.forEach((v,i)=>{matrix.makeTranslation(...v);o.setMatrixAt(i,matrix)});o.instanceMatrix.needsUpdate=true;model.add(o);
  const depth=(p.sections+p.decorStart+p.decorEnd)*L,mid=(p.decorStart-p.sections-p.decorEnd)*L/2;
  for(const s of [-1,1])for(let j=1;j<=2;j++)for(const dy of [-.35,.35]){const beam=new T.Mesh(new T.BoxGeometry(r*1.45,r*.16,depth),m);beam.position.set(s*a,j*H+dy*p.slabThickness,mid);model.add(beam);}
+ if(!p.showArchTrim)return;
+ // Two concentric mouldings, shared across the entire gallery.
+ function repeatArc(points,offsets,radius){
+ const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
+ const g=new T.TubeGeometry(curve,40,radius,6,false);
+ const mesh=new T.InstancedMesh(g,m,offsets.length);
+ offsets.forEach((v,i)=>{matrix.makeTranslation(...v);mesh.setMatrixAt(i,matrix)});mesh.instanceMatrix.needsUpdate=true;model.add(mesh);
+ }
+ const roofOffsets=[],sideOffsets=[];
+ for(let i=-p.decorStart;i<=p.sections+p.decorEnd;i++)roofOffsets.push([0,2*H,-i*L]);
+ for(let i=-p.decorStart;i<p.sections+p.decorEnd;i++)for(const s of [-1,1])for(let j=0;j<2;j++)sideOffsets.push([s*a,j*H+H*.72,-(i+.5)*L]);
+ for(const d of [-1,1]){
+ const roof=[],side=[];
+ const delta=d*r*.42*p.archTrimScale;
+ for(let k=0;k<=32;k++){const t=Math.PI*k/32;roof.push([(a+delta)*Math.cos(t),(p.vaultRise+delta)*Math.sin(t),0]);side.push([0,(H*.25+delta)*Math.sin(t),Math.max(.1,L*.42+delta)*Math.cos(t)]);}
+ repeatArc(roof,roofOffsets,r*.095*p.archTrimScale);
+ repeatArc(side,sideOffsets,r*.095*p.archTrimScale);
+ }
 }
